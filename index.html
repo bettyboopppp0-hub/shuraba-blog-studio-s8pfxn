@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>修羅場ブログスタジオ</title>
+<style>
+:root{
+  --main:#8e3a59; --main-dark:#6e2a45; --main-light:#f7e8ee;
+  --accent:#c9648a; --gold:#c99b3f;
+  --bg:#fdfbfc; --card:#ffffff; --line:#eee0e6;
+  --text:#3a2e33; --sub:#9a8890;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--text);padding-bottom:80px;font-size:15px;line-height:1.6}
+header{background:linear-gradient(135deg,#6e2a45,#a0446a);color:#fff;padding:18px 16px 14px;text-align:center}
+header h1{font-size:19px;letter-spacing:1px}
+header p{font-size:11px;opacity:.85;margin-top:2px}
+.wrap{max-width:640px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 1px 4px rgba(110,42,69,.05)}
+.card h2{font-size:15px;color:var(--main);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+label{font-size:12px;color:var(--sub);display:block;margin:10px 0 4px;font-weight:bold}
+input[type=text],input[type=number],input[type=month],input[type=url],textarea,select{
+  width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;background:#fff;color:var(--text);font-family:inherit}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent)}
+.btn{display:inline-block;border:none;border-radius:24px;padding:12px 22px;font-size:15px;font-weight:bold;cursor:pointer;font-family:inherit}
+.btn-main{background:linear-gradient(135deg,#8e3a59,#c9648a);color:#fff;width:100%;margin-top:14px;box-shadow:0 3px 8px rgba(142,58,89,.25)}
+.btn-sub{background:var(--main-light);color:var(--main);font-size:12px;padding:7px 14px}
+.btn-mini{background:var(--main-light);color:var(--main);font-size:11px;padding:5px 10px;border-radius:14px;border:none;cursor:pointer;font-family:inherit;font-weight:bold}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{padding:8px 14px;border-radius:20px;border:1.5px solid var(--line);background:#fff;font-size:13px;cursor:pointer;color:var(--sub)}
+.chip.on{background:var(--main);border-color:var(--main);color:#fff;font-weight:bold}
+.result-item{background:var(--main-light);border-radius:10px;padding:10px 12px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.result-item .txt{flex:1;font-size:14px}
+.copy-btn{background:#fff;border:1px solid var(--accent);color:var(--main);border-radius:14px;font-size:11px;padding:5px 10px;cursor:pointer;white-space:nowrap;font-family:inherit;font-weight:bold}
+.copy-btn.done{background:var(--main);color:#fff}
+.block{background:#faf4f7;border-left:4px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 12px;margin-bottom:10px}
+.block .bt{font-size:12px;font-weight:bold;color:var(--main);margin-bottom:4px}
+.block .bd{font-size:13px;white-space:pre-wrap}
+.tips{background:#fdf6ea;border:1px solid #f0e0c0;border-radius:10px;padding:12px;font-size:12.5px;margin-top:12px}
+.tips b{color:var(--gold)}
+.tips li{margin:4px 0 4px 18px}
+/* tabs */
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:50;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:none;background:none;padding:9px 0 7px;font-size:10px;color:var(--sub);cursor:pointer;font-family:inherit}
+nav button .ic{display:block;font-size:20px;margin-bottom:1px}
+nav button.on{color:var(--main);font-weight:bold}
+.tab{display:none}.tab.show{display:block}
+/* neta list */
+.neta{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px}
+.neta-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.neta-title{font-weight:bold;font-size:14px;flex:1}
+.status-badge{font-size:11px;padding:3px 10px;border-radius:12px;white-space:nowrap;cursor:pointer;font-weight:bold}
+.st-idea{background:#fdf3d8;color:#a07818}
+.st-draft{background:#e8eef9;color:#4a6cb3}
+.st-done{background:#e5f3e8;color:#3c8a52}
+.neta-memo{font-size:12.5px;color:var(--sub);margin-top:6px;white-space:pre-wrap}
+.neta-actions{display:flex;gap:8px;margin-top:8px}
+.today-pick{background:linear-gradient(135deg,#fdf3f7,#f7e8ee);border:1.5px dashed var(--accent);border-radius:12px;padding:14px;margin-bottom:14px}
+.today-pick .tp-label{font-size:11px;color:var(--accent);font-weight:bold;letter-spacing:1px}
+.today-pick .tp-title{font-size:15px;font-weight:bold;margin-top:4px}
+/* calendar */
+.cal-nav{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.cal-nav b{font-size:16px;color:var(--main)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal-grid .dow{font-size:11px;color:var(--sub);padding:4px 0}
+.cal-day{aspect-ratio:1;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;color:var(--text)}
+.cal-day.posted{background:var(--main);color:#fff;border-color:var(--main);font-weight:bold}
+.cal-day.today{border:2px solid var(--gold)}
+.cal-day.blank{border:none;background:none;cursor:default}
+.cal-count{font-size:9px;line-height:1;opacity:.9}
+.cal-stats{display:flex;gap:10px;margin-top:12px}
+.stat{flex:1;background:var(--main-light);border-radius:10px;padding:10px;text-align:center}
+.stat .n{font-size:20px;font-weight:bold;color:var(--main)}
+.stat .l{font-size:10.5px;color:var(--sub)}
+/* records */
+.rec-row{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.rec-row .m{font-weight:bold;color:var(--main)}
+.bar-wrap{margin-top:6px}
+.bar-line{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:11px}
+.bar-line .bl{width:56px;color:var(--sub);text-align:right}
+.bar-line .bar{height:16px;background:linear-gradient(90deg,#c9648a,#e59ab5);border-radius:8px;min-width:2px}
+.bar-line .bv{color:var(--main);font-weight:bold}
+.del-x{background:none;border:none;color:#c99;font-size:15px;cursor:pointer;padding:2px 6px}
+.empty{text-align:center;color:var(--sub);font-size:13px;padding:24px 0}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--main-dark);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
+.toast.show{opacity:1}
+.section-note{font-size:12px;color:var(--sub);margin-bottom:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>🌹 修羅場ブログスタジオ</h1>
+  <p>ドロドロ婚活話で、アメブロ収益化。</p>
+</header>
+
+<div class="wrap">
+
+<!-- ✍️ きじ作成 -->
+<div class="tab show" id="tab-write">
+  <div class="card">
+    <h2>✍️ 記事のもとを入れる</h2>
+    <label>お相手の呼び名（あだ名でOK）</label>
+    <input type="text" id="w-aite" placeholder="例：自称年収1000万男、既読スルー王子">
+    <label>何があった？（〜した/された の形で）</label>
+    <input type="text" id="w-deki" placeholder="例：初デートで1円単位の割り勘を要求された">
+    <label>そのときの気持ち</label>
+    <div class="chips" id="w-kanjou">
+      <div class="chip on" data-v="shougeki">😨 衝撃</div>
+      <div class="chip" data-v="ikari">😡 怒り</div>
+      <div class="chip" data-v="kanashimi">😢 悲しみ</div>
+      <div class="chip" data-v="hiki">🥶 ドン引き</div>
+      <div class="chip" data-v="warai">🤣 もはや笑い</div>
+    </div>
+    <label>記事のかたち</label>
+    <div class="chips" id="w-type">
+      <div class="chip on" data-v="single">単発</div>
+      <div class="chip" data-v="zengo">前編・後編</div>
+      <div class="chip" data-v="renzoku">3話連載</div>
+    </div>
+    <button class="btn btn-main" onclick="generate()">🌹 記事セットを生成する</button>
+  </div>
+  <div id="w-result"></div>
+</div>
+
+<!-- 📚 ネタ帳 -->
+<div class="tab" id="tab-neta">
+  <div id="today-pick"></div>
+  <div class="card">
+    <h2>📚 ネタを追加</h2>
+    <label>ネタ（ひとことで）</label>
+    <input type="text" id="n-title" placeholder="例：プロフ写真が10年前だった男の話">
+    <label>メモ（詳細・使いたいセリフなど）</label>
+    <textarea id="n-memo" placeholder="例：「写真と違いますね」って言ったら逆ギレされた…"></textarea>
+    <button class="btn btn-main" onclick="addNeta()">＋ ネタ帳に入れる</button>
+  </div>
+  <div class="chips" id="n-filter" style="margin-bottom:10px">
+    <div class="chip on" data-v="all">すべて</div>
+    <div class="chip" data-v="idea">💡ネタ</div>
+    <div class="chip" data-v="draft">✍️下書き中</div>
+    <div class="chip" data-v="done">✅公開済み</div>
+  </div>
+  <div id="neta-list"></div>
+</div>
+
+<!-- 📅 カレンダー -->
+<div class="tab" id="tab-cal">
+  <div class="card">
+    <h2>📅 投稿カレンダー</h2>
+    <p class="section-note">投稿するたびにその日をタップ（タップで+1回、5回の次は0に戻ります）。毎日更新がアメブロ攻略のカギ！</p>
+    <div class="cal-nav">
+      <button class="btn-mini" onclick="calMove(-1)">◀ 前の月</button>
+      <b id="cal-title"></b>
+      <button class="btn-mini" onclick="calMove(1)">次の月 ▶</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-stats">
+      <div class="stat"><div class="n" id="st-month">0</div><div class="l">今月の投稿数</div></div>
+      <div class="stat"><div class="n" id="st-streak">0</div><div class="l">連続投稿日数</div></div>
+      <div class="stat"><div class="n" id="st-total">0</div><div class="l">累計投稿数</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- 📈 収益 -->
+<div class="tab" id="tab-rec">
+  <div class="card">
+    <h2>📈 月の記録をつける</h2>
+    <div class="grid2">
+      <div><label>月</label><input type="month" id="r-month"></div>
+      <div><label>月間PV</label><input type="number" id="r-pv" placeholder="0"></div>
+      <div><label>フォロワー数</label><input type="number" id="r-fol" placeholder="0"></div>
+      <div><label>Ameba Pick収益（円）</label><input type="number" id="r-pick" placeholder="0"></div>
+      <div><label>商品売上（円）</label><input type="number" id="r-goods" placeholder="0"></div>
+      <div><label>ROOM経由（円）</label><input type="number" id="r-room" placeholder="0"></div>
+    </div>
+    <button class="btn btn-main" onclick="addRec()">💾 記録する</button>
+  </div>
+  <div class="card">
+    <h2>💰 収益のあゆみ</h2>
+    <div id="rec-chart"></div>
+    <div id="rec-list"></div>
+  </div>
+</div>
+
+<!-- ⚙️ 設定 -->
+<div class="tab" id="tab-set">
+  <div class="card">
+    <h2>⚙️ ブログの設定</h2>
+    <label>ペンネーム</label>
+    <input type="text" id="s-name" placeholder="ひとこ">
+    <button class="btn btn-main" onclick="saveSettings()">保存する</button>
+  </div>
+  <div class="card">
+    <h2>💾 バックアップ</h2>
+    <p class="section-note">データはこの端末の中だけに保存されています。機種変更前に書き出しを。</p>
+    <div class="chips">
+      <button class="btn btn-sub" onclick="exportData()">📤 書き出し</button>
+      <button class="btn btn-sub" onclick="document.getElementById('import-file').click()">📥 読み込み</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(this)">
+    </div>
+  </div>
+  <div class="tips">
+    <b>🏆 アメトピ（Amebaトピックス）に載るコツ</b>
+    <ul>
+      <li>タイトルは<b>体験談の生々しさ</b>重視（「〜と言われた話」「まさかの〜」）</li>
+      <li>1記事は短め（1000〜1500字）で<b>「※続きます」で切る</b></li>
+      <li>会話文（「」）を多めに。セリフで始まる記事は読まれやすい</li>
+      <li>毎日〜2日に1回更新。読者登録・いいね返しで固定読者を育てる</li>
+      <li>収益源は ①Ameba Pick ②ご縁ノート販売 ③楽天ROOM の3本柱</li>
+    </ul>
+  </div>
+</div>
+
+</div>
+
+<nav>
+  <button class="on" data-tab="tab-write"><span class="ic">✍️</span>きじ作成</button>
+  <button data-tab="tab-neta"><span class="ic">📚</span>ネタ帳</button>
+  <button data-tab="tab-cal"><span class="ic">📅</span>カレンダー</button>
+  <button data-tab="tab-rec"><span class="ic">📈</span>収益</button>
+  <button data-tab="tab-set"><span class="ic">⚙️</span>設定</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ データ ============ */
+const KEY='shuraba-blog-studio';
+let D=JSON.parse(localStorage.getItem(KEY)||'null')||{
+  netas:[],posts:{},recs:[],
+  settings:{name:'ひとこ'}
+};
+function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+/* ============ タブ ============ */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
+  b.classList.add('on');document.getElementById(b.dataset.tab).classList.add('show');
+  if(b.dataset.tab==='tab-neta')renderNetas();
+  if(b.dataset.tab==='tab-cal')renderCal();
+  if(b.dataset.tab==='tab-rec')renderRecs();
+});
+document.querySelectorAll('#w-kanjou .chip,#w-type .chip,#n-filter .chip').forEach(c=>c.onclick=()=>{
+  c.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+  c.classList.add('on');
+  if(c.parentElement.id==='n-filter')renderNetas();
+});
+
+/* ============ 生成ロジック ============ */
+const KANJOU={
+  shougeki:{w:'衝撃',v:'凍りついた',t:'耳を疑いました'},
+  ikari:{w:'怒り',v:'ブチギレ寸前だった',t:'はらわたが煮えくり返りました'},
+  kanashimi:{w:'涙',v:'涙が止まらなかった',t:'帰り道、ひとりで泣きました'},
+  hiki:{w:'ドン引き',v:'ゾッとした',t:'全身に鳥肌が立ちました'},
+  warai:{w:'爆笑',v:'もはや笑うしかなかった',t:'もうコントかと思いました'}
+};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function generate(){
+  const aite=document.getElementById('w-aite').value.trim()||'婚活で出会った男性';
+  const deki=document.getElementById('w-deki').value.trim();
+  if(!deki){toast('「何があった？」を入れてね');return}
+  const k=KANJOU[document.querySelector('#w-kanjou .chip.on').dataset.v];
+  const type=document.querySelector('#w-type .chip.on').dataset.v;
+  const name=D.settings.name||'ひとこ';
+
+  /* タイトル案 */
+  const titles=[
+    `【婚活】${deki}話`,
+    `${aite}に${k.v}話`,
+    `正直に話します。婚活で${deki}こと`,
+    `「${deki.length>14?deki.slice(0,14)+'…':deki}」アラサー婚活女、${k.w}の夜`,
+    `${deki}。その時わたしは…`,
+    `もう限界かも。${aite}のこと`,
+    `${deki}→まさかの展開に ※続きます`,
+    `ねぇ聞いて。${deki}んだけど`
+  ];
+  if(type!=='single')titles.unshift(`【第1話】${aite}との出会い 〜${deki}まで〜`);
+
+  /* 構成 */
+  let kousei=[];
+  if(type==='single'){
+    kousei=[
+      ['① つかみ（3行）','セリフか結論から始める。\n例：「${deki}」\nこれ、先週わたしに実際に起きたことです。'],
+      ['② 状況説明','いつ・どこで・どんな相手か。'+aite+'のプロフィールや出会いの経緯をサラッと（長くしない）。'],
+      ['③ 修羅場シーン','会話文「」多めで再現。感情は地の文で。→ '+k.t],
+      ['④ オチと学び','自分なりの結論をひとことで締める。']
+    ];
+  }else if(type==='zengo'){
+    kousei=[
+      ['【前編】出会い〜違和感','出会いの経緯→ちょっといいかも→小さな違和感。最後は「彼の口から出たのは、想像もしていない言葉でした。※続きます」で切る！'],
+      ['【後編】修羅場〜結末','冒頭で前編を2行おさらい→修羅場シーンを会話文で再現→結末と学びで締める。']
+    ];
+  }else{
+    kousei=[
+      ['【第1話】出会い編','マッチングの経緯・第一印象・期待。「この時のわたしは、まだ何も知らなかったのです」で締める。'],
+      ['【第2話】違和感編','小さな違和感の積み重ね（3つくらい）。「そして迎えた、あの日。※続きます」で切る。'],
+      ['【第3話】修羅場編','本題の修羅場を会話文で。結末→学びで締める。連載の総まとめなので一番熱量高く！']
+    ];
+  }
+
+  /* 書き出し文 */
+  const kakidashi=[
+    `こんばんは、${name}です。\n今日は、ずっと書こうか迷っていた話をします。`,
+    `「${deki}」\n…これ、実話です。`,
+    `${name}です。今回の話は、思い出すだけで${k.t.replace('ました','るやつ')}。`
+  ];
+  /* 引き文 */
+  const hiki=[
+    `この続きは、次の記事で書きます。\n…ちょっとまだ手が震えているので。※続きます`,
+    `次回、「${aite}の正体」。\n読者登録しておいてもらえると、続きを見逃しません🌹`,
+    `ここから先は、長くなるので次回に。\nいいねを押してもらえたら、続きを書く元気になります…！`
+  ];
+  const R=document.getElementById('w-result');
+  R.innerHTML=`
+  <div class="card"><h2>🏷 タイトル案（タップでコピー）</h2>
+    ${titles.map(t=>`<div class="result-item"><div class="txt">${esc(t)}</div><button class="copy-btn" onclick="copyTxt(this,'${esc(t).replace(/'/g,"\\'")}')">コピー</button></div>`).join('')}
+    <p class="section-note" style="margin-top:8px">💡 アメブロは長いタイトルもOK。ただし最初の20文字に一番強い言葉を！</p>
+  </div>
+  <div class="card"><h2>📐 記事の構成（${type==='single'?'単発':type==='zengo'?'前編・後編':'3話連載'}）</h2>
+    ${kousei.map(b=>`<div class="block"><div class="bt">${esc(b[0])}</div><div class="bd">${esc(b[1])}</div></div>`).join('')}
+  </div>
+  <div class="card"><h2>🖋 書き出し文（タップでコピー）</h2>
+    ${kakidashi.map(t=>`<div class="result-item"><div class="txt">${esc(t).replace(/\n/g,'<br>')}</div><button class="copy-btn" onclick='copyTxt(this,${JSON.stringify(t)})'>コピー</button></div>`).join('')}
+  </div>
+  <div class="card"><h2>🪝 次回への引き文（連載の最後に）</h2>
+    ${hiki.map(t=>`<div class="result-item"><div class="txt">${esc(t).replace(/\n/g,'<br>')}</div><button class="copy-btn" onclick='copyTxt(this,${JSON.stringify(t)})'>コピー</button></div>`).join('')}
+  </div>
+  <div class="card" style="text-align:center">
+    <button class="btn btn-sub" onclick='saveAsNeta(${JSON.stringify(titles[0])})'>📚 このネタをネタ帳に保存する</button>
+  </div>`;
+  R.scrollIntoView({behavior:'smooth'});
+}
+function copyTxt(btn,txt){
+  navigator.clipboard.writeText(txt).then(()=>{
+    btn.textContent='OK!';btn.classList.add('done');
+    setTimeout(()=>{btn.textContent='コピー';btn.classList.remove('done')},1500);
+  });
+}
+function saveAsNeta(title){
+  D.netas.unshift({id:Date.now(),title:title,memo:'',status:'draft',react:''});
+  save();toast('ネタ帳に保存しました📚');
+}
+
+/* ============ ネタ帳 ============ */
+const ST={idea:['💡ネタ','st-idea'],draft:['✍️下書き中','st-draft'],done:['✅公開済み','st-done']};
+const ST_NEXT={idea:'draft',draft:'done',done:'idea'};
+function addNeta(){
+  const t=document.getElementById('n-title').value.trim();
+  if(!t){toast('ネタをひとこと入れてね');return}
+  D.netas.unshift({id:Date.now(),title:t,memo:document.getElementById('n-memo').value.trim(),status:'idea',react:''});
+  document.getElementById('n-title').value='';document.getElementById('n-memo').value='';
+  save();renderNetas();toast('追加しました💡');
+}
+function renderNetas(){
+  const f=document.querySelector('#n-filter .chip.on').dataset.v;
+  const list=D.netas.filter(n=>f==='all'||n.status===f);
+  /* 今日のおすすめ */
+  const ideas=D.netas.filter(n=>n.status==='idea');
+  const tp=document.getElementById('today-pick');
+  if(ideas.length){
+    const dayPick=ideas[new Date().getDate()%ideas.length];
+    tp.innerHTML=`<div class="today-pick"><div class="tp-label">🌹 今日書くならこのネタ</div><div class="tp-title">${esc(dayPick.title)}</div></div>`;
+  }else tp.innerHTML='';
+  const el=document.getElementById('neta-list');
+  if(!list.length){el.innerHTML='<div class="empty">まだありません。修羅場の記憶を供養しましょう🕊</div>';return}
+  el.innerHTML=list.map(n=>`
+  <div class="neta">
+    <div class="neta-head">
+      <div class="neta-title">${esc(n.title)}</div>
+      <span class="status-badge ${ST[n.status][1]}" onclick="cycleStatus(${n.id})">${ST[n.status][0]}</span>
+    </div>
+    ${n.memo?`<div class="neta-memo">${esc(n.memo)}</div>`:''}
+    ${n.react?`<div class="neta-memo">📣 反応：${esc(n.react)}</div>`:''}
+    <div class="neta-actions">
+      <button class="btn-mini" onclick="editReact(${n.id})">📣 反応メモ</button>
+      <button class="btn-mini" onclick="delNeta(${n.id})" style="color:#c66">🗑 削除</button>
+    </div>
+  </div>`).join('');
+}
+function cycleStatus(id){const n=D.netas.find(x=>x.id===id);n.status=ST_NEXT[n.status];save();renderNetas()}
+function editReact(id){
+  const n=D.netas.find(x=>x.id===id);
+  const v=prompt('反応メモ（PV・コメント・アメトピ掲載など）',n.react||'');
+  if(v!==null){n.react=v;save();renderNetas()}
+}
+function delNeta(id){if(confirm('このネタを削除しますか？')){D.netas=D.netas.filter(x=>x.id!==id);save();renderNetas()}}
+
+/* ============ カレンダー ============ */
+let calY,calM;
+{const now=new Date();calY=now.getFullYear();calM=now.getMonth()}
+function calMove(d){calM+=d;if(calM<0){calM=11;calY--}if(calM>11){calM=0;calY++}renderCal()}
+function dkey(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+function renderCal(){
+  document.getElementById('cal-title').textContent=`${calY}年${calM+1}月`;
+  const first=new Date(calY,calM,1).getDay();
+  const days=new Date(calY,calM+1,0).getDate();
+  const now=new Date();const tk=dkey(now.getFullYear(),now.getMonth(),now.getDate());
+  let h=['日','月','火','水','木','金','土'].map(d=>`<div class="dow">${d}</div>`).join('');
+  for(let i=0;i<first;i++)h+='<div class="cal-day blank"></div>';
+  let monthCount=0;
+  for(let d=1;d<=days;d++){
+    const k=dkey(calY,calM,d);const p=D.posts[k]||0;monthCount+=p;
+    h+=`<button class="cal-day${p?' posted':''}${k===tk?' today':''}" onclick="togglePost('${k}')">${d}${p>1?`<span class="cal-count">×${p}</span>`:''}</button>`;
+  }
+  document.getElementById('cal-grid').innerHTML=h;
+  document.getElementById('st-month').textContent=monthCount;
+  document.getElementById('st-total').textContent=Object.values(D.posts).reduce((a,b)=>a+b,0);
+  /* 連続日数（今日から遡る） */
+  let streak=0;const c=new Date();
+  if(!D.posts[dkey(c.getFullYear(),c.getMonth(),c.getDate())])c.setDate(c.getDate()-1);
+  while(D.posts[dkey(c.getFullYear(),c.getMonth(),c.getDate())]){streak++;c.setDate(c.getDate()-1)}
+  document.getElementById('st-streak').textContent=streak;
+}
+function togglePost(k){
+  const p=(D.posts[k]||0)+1;
+  if(p>5)delete D.posts[k];else D.posts[k]=p;
+  save();renderCal();
+}
+
+/* ============ 収益 ============ */
+function addRec(){
+  const m=document.getElementById('r-month').value;
+  if(!m){toast('月を選んでね');return}
+  const rec={m,pv:+document.getElementById('r-pv').value||0,fol:+document.getElementById('r-fol').value||0,
+    pick:+document.getElementById('r-pick').value||0,goods:+document.getElementById('r-goods').value||0,room:+document.getElementById('r-room').value||0};
+  D.recs=D.recs.filter(r=>r.m!==m);D.recs.push(rec);D.recs.sort((a,b)=>a.m<b.m?-1:1);
+  save();renderRecs();toast('記録しました💾');
+}
+function renderRecs(){
+  const el=document.getElementById('rec-list'),ch=document.getElementById('rec-chart');
+  if(!D.recs.length){el.innerHTML='<div class="empty">まだ記録がありません</div>';ch.innerHTML='';return}
+  const max=Math.max(...D.recs.map(r=>r.pick+r.goods+r.room),1);
+  ch.innerHTML='<div class="bar-wrap">'+D.recs.slice(-6).map(r=>{
+    const total=r.pick+r.goods+r.room;
+    return `<div class="bar-line"><div class="bl">${r.m.replace('-','/')}</div><div class="bar" style="width:${Math.round(total/max*60)}%"></div><div class="bv">¥${total.toLocaleString()}</div></div>`;
+  }).join('')+'</div>';
+  el.innerHTML=D.recs.slice().reverse().map(r=>`
+    <div class="rec-row">
+      <span class="m">${r.m.replace('-','/')}</span>
+      <span style="font-size:12px;color:var(--sub)">${r.pv.toLocaleString()}PV・👥${r.fol.toLocaleString()}</span>
+      <span><b>¥${(r.pick+r.goods+r.room).toLocaleString()}</b></span>
+      <button class="del-x" onclick="delRec('${r.m}')">✕</button>
+    </div>`).join('');
+}
+function delRec(m){if(confirm(m.replace('-','/')+' の記録を削除しますか？')){D.recs=D.recs.filter(r=>r.m!==m);save();renderRecs()}}
+
+/* ============ 設定 ============ */
+function loadSettings(){
+  document.getElementById('s-name').value=D.settings.name||'';
+}
+function saveSettings(){
+  D.settings={name:document.getElementById('s-name').value.trim()||'ひとこ'};
+  save();toast('保存しました⚙️');
+}
+function exportData(){
+  const a=document.createElement('a');
+  a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(D));
+  a.download='shuraba-blog-backup.json';a.click();toast('書き出しました📤');
+}
+function importData(inp){
+  const f=inp.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{try{D=JSON.parse(r.result);save();loadSettings();renderNetas();renderCal();renderRecs();toast('読み込みました📥')}catch(e){toast('読み込みに失敗しました')}};
+  r.readAsText(f);inp.value='';
+}
+
+/* 初期化 */
+loadSettings();renderNetas();renderCal();renderRecs();
+</script>
+</body>
+</html>
