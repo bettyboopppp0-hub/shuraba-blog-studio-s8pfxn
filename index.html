@@ -88,6 +88,12 @@ nav button.on{color:var(--main);font-weight:bold}
 .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--main-dark);color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:99}
 .toast.show{opacity:1}
 .section-note{font-size:12px;color:var(--sub);margin-bottom:10px}
+.type-rule{background:#fdf6ea;border:1px solid #f0e0c0;border-radius:10px;padding:9px 12px;font-size:12px;margin-top:10px;color:#7a5c1e;line-height:1.7}
+.type-rule b{color:var(--gold)}
+.menu-pick{background:linear-gradient(135deg,#fdf3f7,#f7e8ee);border:1.5px dashed var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.menu-pick .mp-label{font-size:11px;color:var(--accent);font-weight:bold;letter-spacing:1px}
+.menu-pick .mp-body{font-size:13px;margin-top:5px;line-height:1.7}
+.menu-pick .mp-btn{margin-top:8px}
 </style>
 </head>
 <body>
@@ -100,25 +106,38 @@ nav button.on{color:var(--main);font-weight:bold}
 
 <!-- ✍️ きじ作成 -->
 <div class="tab show" id="tab-write">
+  <div id="w-menu"></div>
   <div class="card">
-    <h2>✍️ 記事のもとを入れる</h2>
-    <label>お相手の呼び名（あだ名でOK）</label>
-    <input type="text" id="w-aite" placeholder="例：自称年収1000万男、既読スルー王子">
-    <label>何があった？（〜した/された の形で）</label>
-    <input type="text" id="w-deki" placeholder="例：初デートで1円単位の割り勘を要求された">
-    <label>そのときの気持ち</label>
-    <div class="chips" id="w-kanjou">
-      <div class="chip on" data-v="shougeki">😨 衝撃</div>
-      <div class="chip" data-v="ikari">😡 怒り</div>
-      <div class="chip" data-v="kanashimi">😢 悲しみ</div>
-      <div class="chip" data-v="hiki">🥶 ドン引き</div>
-      <div class="chip" data-v="warai">🤣 もはや笑い</div>
-    </div>
-    <label>記事のかたち</label>
+    <h2>✍️ 今日の1本をつくる</h2>
+    <label>記事の型（ジャンル1位ブログの実測データ入り）</label>
     <div class="chips" id="w-type">
-      <div class="chip on" data-v="single">単発</div>
-      <div class="chip" data-v="zengo">前編・後編</div>
-      <div class="chip" data-v="renzoku">3話連載</div>
+      <div class="chip on" data-v="kiridashi">🔪 修羅場切り出し</div>
+      <div class="chip" data-v="rensai">📖 連載本編</div>
+      <div class="chip" data-v="column">💭 共感コラム</div>
+      <div class="chip" data-v="toro">🌙 感情吐露</div>
+      <div class="chip" data-v="howto">💡 婚活ノウハウ</div>
+      <div class="chip" data-v="henshin">💌 読者返信</div>
+    </div>
+    <div class="type-rule" id="w-rule"></div>
+    <div id="w-f-aite">
+      <label id="l-aite">お相手の呼び名（あだ名でOK）</label>
+      <input type="text" id="w-aite" placeholder="例：自称年収1000万男、既読スルー王子">
+    </div>
+    <div id="w-f-epi" style="display:none">
+      <label>いま何話目？</label>
+      <input type="number" id="w-epi" value="1" min="1" max="99">
+    </div>
+    <label id="l-deki">何があった？（〜した/された の形で）</label>
+    <input type="text" id="w-deki" placeholder="例：初デートで1円単位の割り勘を要求された">
+    <div id="w-f-kanjou">
+      <label>そのときの気持ち</label>
+      <div class="chips" id="w-kanjou">
+        <div class="chip on" data-v="shougeki">😨 衝撃</div>
+        <div class="chip" data-v="ikari">😡 怒り</div>
+        <div class="chip" data-v="kanashimi">😢 悲しみ</div>
+        <div class="chip" data-v="hiki">🥶 ドン引き</div>
+        <div class="chip" data-v="warai">🤣 もはや笑い</div>
+      </div>
     </div>
     <button class="btn btn-main" onclick="generate()">🌹 記事セットを生成する</button>
   </div>
@@ -203,12 +222,14 @@ nav button.on{color:var(--main);font-weight:bold}
     </div>
   </div>
   <div class="tips">
-    <b>🏆 アメトピ（Amebaトピックス）に載るコツ</b>
+    <b>🏆 ジャンル1位ブログの実測ルール（2026年7月分析）</b>
     <ul>
-      <li>タイトルは<b>体験談の生々しさ</b>重視（「〜と言われた話」「まさかの〜」）</li>
-      <li>1記事は短め（1000〜1500字）で<b>「※続きます」で切る</b></li>
-      <li>会話文（「」）を多めに。セリフで始まる記事は読まれやすい</li>
-      <li>毎日〜2日に1回更新。読者登録・いいね返しで固定読者を育てる</li>
+      <li>1記事は<b>250〜1,000字</b>。長文渾身の1本より、短い記事を<b>1日2本</b></li>
+      <li>朝＝ドロドロ（切り出し/連載）、夜＝共感・収益（コラム/吐露/ノウハウ/返信）</li>
+      <li>連載は「特徴＋名前＋①②③」型タイトル。冒頭3行あらすじ、締めは<b>太字の次回予告</b></li>
+      <li>本文用の写真は不要。画像は商品サムネイルに任せる。絵文字は2〜3個まで</li>
+      <li>商品リンクは<b>必ず本文の後ろ</b>にまとめる。物語の途中に挟まない</li>
+      <li>過去の毒と現在の話は<b>記事単位で分ける</b>（1記事に混ぜない）</li>
       <li>収益源は ①Ameba Pick ②ご縁ノート販売 ③楽天ROOM の3本柱</li>
     </ul>
   </div>
@@ -249,9 +270,10 @@ document.querySelectorAll('#w-kanjou .chip,#w-type .chip,#n-filter .chip').forEa
   c.parentElement.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
   c.classList.add('on');
   if(c.parentElement.id==='n-filter')renderNetas();
+  if(c.parentElement.id==='w-type')applyType();
 });
 
-/* ============ 生成ロジック ============ */
+/* ============ 生成ロジック（6つの型・全型1,000字以内） ============ */
 const KANJOU={
   shougeki:{w:'衝撃',v:'凍りついた',t:'耳を疑いました'},
   ikari:{w:'怒り',v:'ブチギレ寸前だった',t:'はらわたが煮えくり返りました'},
@@ -259,76 +281,251 @@ const KANJOU={
   hiki:{w:'ドン引き',v:'ゾッとした',t:'全身に鳥肌が立ちました'},
   warai:{w:'爆笑',v:'もはや笑うしかなかった',t:'もうコントかと思いました'}
 };
-function pick(a){return a[Math.floor(Math.random()*a.length)]}
+const MARU='①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳㉑㉒㉓㉔㉕㉖㉗㉘㉙㉚㉛㉜㉝㉞㉟㊱㊲㊳㊴㊵㊶㊷㊸㊹㊺㊻㊼㊽㊾㊿';
+function maru(n){return MARU[n-1]||`(${n})`}
+const TYPES={
+  kiridashi:{
+    icon:'🔪',name:'修羅場切り出し',slot:'朝',
+    rule:'<b>250〜400字</b>｜2〜3行の段落×3つだけ｜過去の話100%（今の話は書かない）｜会話文なしでOK｜絵文字2〜3個｜商品リンクは本文の後に2個',
+    aite:{show:true,label:'お相手の呼び名（あだ名でOK）',ph:'例：自称年収1000万男、元婚約者'},
+    deki:{label:'切り出す「毒」をひとつだけ（〜した/された）',ph:'例：初デートで1円単位の割り勘を要求された'},
+    kanjou:true,epi:false},
+  rensai:{
+    icon:'📖',name:'連載本編',slot:'朝',
+    rule:'<b>800〜1,000字</b>で1話を短く刻む（長編にしない）｜会話文70%・1行15〜20字｜冒頭に3行あらすじ｜締めは太字の次回予告｜絵文字2〜3個｜商品リンクは本文の後に1〜2個',
+    aite:{show:true,label:'お相手の呼び名（「特徴＋名前」が最強）',ph:'例：割り勘に細かい矢澤さん'},
+    deki:{label:'今回の話で起きること（〜した/された）',ph:'例：会計のとき電卓アプリを出してきた'},
+    kanjou:true,epi:true},
+  column:{
+    icon:'💭',name:'共感コラム',slot:'夜',
+    rule:'<b>600〜900字</b>｜日常の入り→エピソード→「人ってそういうもの」と普遍化｜過去の毒は背景にとどめる｜絵文字2個｜商品リンクは本文の後に5〜7個（セール時期に合わせる）',
+    aite:{show:false},
+    deki:{label:'きっかけの出来事（〜した の形で）',ph:'例：久しぶりに元同僚と話した'},
+    kanjou:false,epi:false},
+  toro:{
+    icon:'🌙',name:'感情吐露',slot:'夜',
+    rule:'<b>400〜450字</b>｜弱さを「問いかけ」で見せる→最後は前向きに転換｜現在の気持ち90%・過去は背景だけ｜絵文字2〜3個（😢系）｜商品リンクは本文の後に4〜8個',
+    aite:{show:false},
+    deki:{label:'いま抱えている気持ち・不安',ph:'例：周りが結婚していって取り残された気がする'},
+    kanjou:false,epi:false},
+  howto:{
+    icon:'💡',name:'婚活ノウハウ',slot:'夜',
+    rule:'<b>700〜800字</b>｜過去の話ゼロ・現在の婚活論100%｜課題提示→ダメな例といい例の比較→理想形｜会話文なし｜絵文字2個｜商品リンクは本文の後に4個',
+    aite:{show:false},
+    deki:{label:'テーマ（婚活のワンシーン）',ph:'例：ファーストコール、初デートのお店選び'},
+    kanjou:false,epi:false},
+  henshin:{
+    icon:'💌',name:'読者返信',slot:'夜',
+    rule:'<b>400〜500字</b>｜「こんばんは☺️」で始めて感謝→相談の要約→等身大の考え（自分も悩む姿を見せる）｜絵文字多めOK（この型だけ）｜商品リンクは本文の後に5〜7個',
+    aite:{show:false},
+    deki:{label:'読者からの相談・メッセージの内容',ph:'例：自然な出会いと結婚相談所、どっちがいい？'},
+    kanjou:false,epi:false}
+};
+function curType(){return document.querySelector('#w-type .chip.on').dataset.v}
+function applyType(){
+  const t=TYPES[curType()];
+  document.getElementById('w-rule').innerHTML=`📏 ${t.rule}`;
+  document.getElementById('w-f-aite').style.display=t.aite.show?'':'none';
+  if(t.aite.show){
+    document.getElementById('l-aite').textContent=t.aite.label;
+    document.getElementById('w-aite').placeholder=t.aite.ph;
+  }
+  document.getElementById('l-deki').textContent=t.deki.label;
+  document.getElementById('w-deki').placeholder=t.deki.ph;
+  document.getElementById('w-f-kanjou').style.display=t.kanjou?'':'none';
+  document.getElementById('w-f-epi').style.display=t.epi?'':'none';
+}
+function selectType(v){
+  document.querySelectorAll('#w-type .chip').forEach(x=>x.classList.toggle('on',x.dataset.v===v));
+  applyType();
+  document.getElementById('tab-write').scrollIntoView({behavior:'smooth'});
+}
+function renderMenu(){
+  const h=new Date().getHours();
+  const eveList=['column','toro','howto','henshin'];
+  const eve=eveList[new Date().getDate()%4];
+  let html;
+  if(h<15){
+    html=`<div class="mp-label">🌅 いまは朝枠（1日2本ローテの1本目）</div>
+    <div class="mp-body">ドロドロ担当の時間。<b>🔪修羅場切り出し</b>（250〜400字で毒を一滴）か、<b>📖連載本編</b>（800〜1,000字）を1本。</div>
+    <div class="mp-btn"><button class="btn-mini" onclick="selectType('kiridashi')">🔪 切り出しにする</button>
+    <button class="btn-mini" onclick="selectType('rensai')">📖 連載にする</button></div>`;
+  }else{
+    const t=TYPES[eve];
+    html=`<div class="mp-label">🌙 いまは夜枠（1日2本ローテの2本目）</div>
+    <div class="mp-body">共感・収益担当の時間。今日のおすすめは <b>${t.icon}${t.name}</b>。</div>
+    <div class="mp-btn"><button class="btn-mini" onclick="selectType('${eve}')">${t.icon} この型にする</button></div>`;
+  }
+  document.getElementById('w-menu').innerHTML=`<div class="menu-pick">${html}</div>`;
+}
 function generate(){
+  const type=curType();
+  const T=TYPES[type];
   const aite=document.getElementById('w-aite').value.trim()||'婚活で出会った男性';
   const deki=document.getElementById('w-deki').value.trim();
-  if(!deki){toast('「何があった？」を入れてね');return}
+  if(!deki){toast('「'+T.deki.label.split('（')[0]+'」を入れてね');return}
   const k=KANJOU[document.querySelector('#w-kanjou .chip.on').dataset.v];
-  const type=document.querySelector('#w-type .chip.on').dataset.v;
+  const epi=Math.max(1,+document.getElementById('w-epi').value||1);
   const name=D.settings.name||'ひとこ';
+  const dekiShort=deki.length>14?deki.slice(0,14)+'…':deki;
 
-  /* タイトル案 */
-  const titles=[
-    `【婚活】${deki}話`,
-    `${aite}に${k.v}話`,
-    `正直に話します。婚活で${deki}こと`,
-    `「${deki.length>14?deki.slice(0,14)+'…':deki}」アラサー婚活女、${k.w}の夜`,
-    `${deki}。その時わたしは…`,
-    `もう限界かも。${aite}のこと`,
-    `${deki}→まさかの展開に ※続きます`,
-    `ねぇ聞いて。${deki}んだけど`
-  ];
-  if(type!=='single')titles.unshift(`【第1話】${aite}との出会い 〜${deki}まで〜`);
+  let titles=[],kousei=[],kakidashi=[],shime=[],shimeTitle='🔚 締めの文（タップでコピー）';
 
-  /* 構成 */
-  let kousei=[];
-  if(type==='single'){
-    kousei=[
-      ['① つかみ（3行）','セリフか結論から始める。\n例：「${deki}」\nこれ、先週わたしに実際に起きたことです。'],
-      ['② 状況説明','いつ・どこで・どんな相手か。'+aite+'のプロフィールや出会いの経緯をサラッと（長くしない）。'],
-      ['③ 修羅場シーン','会話文「」多めで再現。感情は地の文で。→ '+k.t],
-      ['④ オチと学び','自分なりの結論をひとことで締める。']
+  if(type==='kiridashi'){
+    titles=[
+      `${deki}${aite}`,
+      `${aite}の正体`,
+      `今だから書ける、${aite}のこと`,
+      `${deki}話`,
+      `${dekiShort}。信じられますか？`,
+      `${aite}に${k.v}話`
     ];
-  }else if(type==='zengo'){
     kousei=[
-      ['【前編】出会い〜違和感','出会いの経緯→ちょっといいかも→小さな違和感。最後は「彼の口から出たのは、想像もしていない言葉でした。※続きます」で切る！'],
-      ['【後編】修羅場〜結末','冒頭で前編を2行おさらい→修羅場シーンを会話文で再現→結末と学びで締める。']
+      ['① いきなり本題（2〜3行）','挨拶なし・前置きなしで1行目から毒に入る。\n例：「婚活男性って、いい人ばかりじゃありません。'+aite+'は、'+deki+'んです。」'],
+      ['② 具体エピソードひとつだけ（2〜3行）','その場面をひとつだけ描く。欲張って2つ書かない（続きは別記事のネタになる）。'],
+      ['③ ぽつりと一言で終わる（1〜2行）','「今思えば、あれが始まりでした。」のように余韻で切る。学びやまとめは書かない。'],
+      ['④ 本文の後ろに商品リンク2個','楽天の季節商品を2つ。本文とは無関係でOK（1位ブログもそうしている）。']
     ];
-  }else{
+    kakidashi=[
+      `${aite}は、${deki}人でした。`,
+      `「${deki}」\nこれ、盛ってません。実話です。`,
+      `思い出したので書きます。${aite}のこと。`
+    ];
+    shime=[
+      `今思えば、あれが始まりでした。`,
+      `この話、まだ序の口です。`,
+      `…${k.t}。それだけの話なんですが、忘れられないんです。`
+    ];
+  }else if(type==='rensai'){
+    const m=maru(epi),nm=maru(epi+1);
+    titles=[
+      `${aite}${m}`,
+      `${aite}${m} 〜${dekiShort}〜`,
+      `【${aite}${m}】${dekiShort}`
+    ];
     kousei=[
-      ['【第1話】出会い編','マッチングの経緯・第一印象・期待。「この時のわたしは、まだ何も知らなかったのです」で締める。'],
-      ['【第2話】違和感編','小さな違和感の積み重ね（3つくらい）。「そして迎えた、あの日。※続きます」で切る。'],
-      ['【第3話】修羅場編','本題の修羅場を会話文で。結末→学びで締める。連載の総まとめなので一番熱量高く！']
+      ['① 3行あらすじ（毎回必ず）','新規読者を毎回拾う仕掛け。下の「書き出し文」の【これまでのお話】をコピーして使う。'],
+      ['② 前回記事へのリンク1つ','あらすじの直後に「前回はこちら→」でリンク。画像はこのサムネイルが担当してくれる。'],
+      ['③ シーン再現（会話70%）','「」のセリフ中心に。1行15〜20字・1段落3〜5行でスマホでサクサク読める形に。地の文は感情の合いの手だけ。→ '+k.t],
+      ['④ 800〜1,000字で切る','キリが悪くてもOK。むしろ「え、ここで切る？」の位置で切るほうが次が読まれる。'],
+      ['⑤ 太字の次回予告＋商品リンク1〜2個','予告は下の候補からコピー。太字にするのを忘れずに。']
+    ];
+    kakidashi=[
+      `【これまでのお話】\n婚活で出会った${aite}。最初は素敵な人だと思っていたのに、会うたびに違和感が…。そして今回、${dekiShort}——。`,
+      `こんばんは、${name}です。\n${aite}のお話、続きです。\n（初めての方へ：婚活で出会った${aite}に${dekiShort}お話です）`
+    ];
+    shimeTitle='🪝 次回予告（太字にしてコピペ）';
+    shime=[
+      `次回${nm}　${aite}、まさかの行動`,
+      `次回${nm}　わたし、言ってやりました`,
+      `次回${nm}　${aite}の正体`,
+      `次回${nm}　友人に相談した結果…笑`
+    ];
+  }else if(type==='column'){
+    titles=[
+      `${deki}て、思ったこと`,
+      `結局、ないものねだりなのかもしれない`,
+      `${dekiShort}話`,
+      `どの道を選んでも、悩みはあるんだと思う`
+    ];
+    kousei=[
+      ['① 日常の入り（1〜2行）','「'+deki.replace(/た$/,'ました')+'。」のように、静かな日常報告から始める。ドロドロ記事との温度差が信頼を生む。'],
+      ['② エピソード（400字くらい）','その出来事を具体的に。婚活の毒は入れても「背景」まで。主役はあくまで日常の気づき。'],
+      ['③ 普遍化して締め（2〜3行）','「人ってそういうものなんだろうなと思いました。」と、読者の人生にも当てはまる形にして返す。ここが共感コラムの命。'],
+      ['④ 商品リンク5〜7個','「在庫一掃SALE」「お買い物マラソン」などセールに合わせてまとめて配置。最後に「ポチっとしていただけると嬉しいです」を添える。']
+    ];
+    kakidashi=[
+      `${deki.replace(/た$/,'ました')}。`,
+      `こんばんは、${name}です。\n今日は婚活の話ではなく、ふと思ったことを。`
+    ];
+    shime=[
+      `人って、そういうものなんだろうなと思いました。`,
+      `どちらを選んでも、きっとないものねだりをしてしまう。\nだったら、いま選んだ道を正解にしていくしかないですね。`,
+      `そんなことを考えた1日でした。`
+    ];
+  }else if(type==='toro'){
+    titles=[
+      `${deki}。`,
+      `「${dekiShort}」と感じる夜。`,
+      `孤独を克服するのは、とても難しい。`,
+      `ふと、不安になる夜。`,
+      `弱音を吐いてもいいですか。`
+    ];
+    kousei=[
+      ['① 弱さの問いかけ（2〜3行）','「この先どうなるんだろう、と思うことがあります。」のように、答えのない問いから始める。強がらない。'],
+      ['② 普遍的な孤立感（200字くらい）','「周りを見れば、みんな進んでいて、自分だけ取り残されている気がする」——誰もが感じたことのある形に言い換える。過去の離婚・修羅場は詳しく書かず、背景でにおわせるだけ。'],
+      ['③ 前向きに転換して締め（2〜3行）','「なるべく先のことを考えないで、今を懸命に生きるしかない」——暗いまま終わらせない。この転換があるから読者は安心して共感できる。'],
+      ['④ 商品リンク4〜8個','泣かせる記事も稼ぐ記事。ここでも遠慮なく置いてOK（1位ブログの実測）。']
+    ];
+    kakidashi=[
+      `ふとした瞬間に、${deki}——そんな気持ちになることがあります。`,
+      `こんばんは、${name}です。\n今日は少しだけ、弱音を吐かせてください。`
+    ];
+    shime=[
+      `なるべく先のことを考えないで、今を懸命に生きるしかない。\nそう思うことにします😌`,
+      `明日にはきっと、少しだけ元気になっているはず。\n読んでくださって、ありがとうございます。`
+    ];
+  }else if(type==='howto'){
+    titles=[
+      `${deki}`,
+      `${deki}で、印象は大きく変わります`,
+      `婚活の「${dekiShort}」、正解はこれだと思う`,
+      `${dekiShort}で損しないために`
+    ];
+    kousei=[
+      ['① 課題の提示（2〜3行）','「婚活をしていると、関門になるのが『'+deki+'』。ここでの振る舞いで、相手の印象は大きく変わります。」'],
+      ['② 比較（400字くらい）','「〜だけの人」vs「〜してくれる人」の2タイプを対比。自分の婚活で実際に出会った両タイプを（個人が特定されない形で）例に。'],
+      ['③ 理想形の提示（100〜200字）','「ちょうどいいのは〜くらい」と具体的な落とし所を示す。数字（5分・3往復など）を入れると保存されやすい。'],
+      ['④ 締め＋商品リンク4個','「みなさんはどうですか？」と問いかけて終わると、コメントがつきやすい。過去の毒は一切入れないこと。']
+    ];
+    kakidashi=[
+      `婚活をしていると、最初の関門ともいえるのが「${deki}」。\nたった数分のことですが、ここで相手の印象は大きく変わります。`,
+      `今日は真面目に、婚活の「${dekiShort}」について書いてみます。`
+    ];
+    shime=[
+      `みなさんは、どうしていますか？\nよかったらコメントで教えてください😊`,
+      `結局、相手を思いやれるかどうか。婚活のすべてはそこな気がします。`
+    ];
+  }else{ /* henshin */
+    titles=[
+      `メッセージありがとうございます！`,
+      `【お返事】${dekiShort}について`,
+      `いただいたご相談に、わたしなりに。`
+    ];
+    kousei=[
+      ['① 挨拶＋感謝（2行）','「こんばんは☺️　メッセージありがとうございます✨」——この型だけ絵文字多めでOK。距離の近さが命。'],
+      ['② 相談の要約（2〜3行）','「『'+deki+'』というご相談をいただきました。」と、他の読者にもわかるように要約（原文をそのまま載せない）。'],
+      ['③ 等身大の考え（300字くらい）','正解を断言しない。「難しいなと思います💦」と自分も悩む姿を見せながら、自分の経験ベースで答える。先生ではなく友達の距離感で。'],
+      ['④ 締め＋商品リンク5〜7個','「また何かあったら、いつでもメッセージくださいね」で締め。返信記事はファン化装置——もらったメッセージは全部ネタ帳へ。']
+    ];
+    kakidashi=[
+      `こんばんは、${name}です☺️\nメッセージ、ありがとうございます✨\nとても嬉しくて、何度も読み返しました。`,
+      `読者の方から、こんなご相談をいただきました。\n「${dekiShort}」`
+    ];
+    shime=[
+      `わたしもまだ答えは出ていないけれど、一緒に悩みながら進んでいけたら嬉しいです。\nまた何かあったら、いつでもメッセージくださいね☺️`,
+      `メッセージ、本当に励みになっています。\nいつもありがとうございます✨`
     ];
   }
 
-  /* 書き出し文 */
-  const kakidashi=[
-    `こんばんは、${name}です。\n今日は、ずっと書こうか迷っていた話をします。`,
-    `「${deki}」\n…これ、実話です。`,
-    `${name}です。今回の話は、思い出すだけで${k.t.replace('ました','るやつ')}。`
-  ];
-  /* 引き文 */
-  const hiki=[
-    `この続きは、次の記事で書きます。\n…ちょっとまだ手が震えているので。※続きます`,
-    `次回、「${aite}の正体」。\n読者登録しておいてもらえると、続きを見逃しません🌹`,
-    `ここから先は、長くなるので次回に。\nいいねを押してもらえたら、続きを書く元気になります…！`
-  ];
   const R=document.getElementById('w-result');
   R.innerHTML=`
-  <div class="card"><h2>🏷 タイトル案（タップでコピー）</h2>
-    ${titles.map(t=>`<div class="result-item"><div class="txt">${esc(t)}</div><button class="copy-btn" onclick="copyTxt(this,'${esc(t).replace(/'/g,"\\'")}')">コピー</button></div>`).join('')}
-    <p class="section-note" style="margin-top:8px">💡 アメブロは長いタイトルもOK。ただし最初の20文字に一番強い言葉を！</p>
+  <div class="card">
+    <h2>${T.icon} ${T.name}の型ルール</h2>
+    <div class="type-rule" style="margin-top:0">📏 ${T.rule}<br>🖼 本文用の写真は不要（商品サムネイルが画像代わり）｜商品リンクは<b>必ず本文が終わってから</b>。物語の途中に挟まない。</div>
   </div>
-  <div class="card"><h2>📐 記事の構成（${type==='single'?'単発':type==='zengo'?'前編・後編':'3話連載'}）</h2>
+  <div class="card"><h2>🏷 タイトル案（タップでコピー）</h2>
+    ${titles.map(t=>`<div class="result-item"><div class="txt">${esc(t)}</div><button class="copy-btn" onclick='copyTxt(this,${JSON.stringify(t)})'>コピー</button></div>`).join('')}
+    <p class="section-note" style="margin-top:8px">💡 1位ブログのタイトルは飾らず直球。最初の20文字に一番強い言葉を！</p>
+  </div>
+  <div class="card"><h2>📐 記事の構成</h2>
     ${kousei.map(b=>`<div class="block"><div class="bt">${esc(b[0])}</div><div class="bd">${esc(b[1])}</div></div>`).join('')}
   </div>
   <div class="card"><h2>🖋 書き出し文（タップでコピー）</h2>
     ${kakidashi.map(t=>`<div class="result-item"><div class="txt">${esc(t).replace(/\n/g,'<br>')}</div><button class="copy-btn" onclick='copyTxt(this,${JSON.stringify(t)})'>コピー</button></div>`).join('')}
   </div>
-  <div class="card"><h2>🪝 次回への引き文（連載の最後に）</h2>
-    ${hiki.map(t=>`<div class="result-item"><div class="txt">${esc(t).replace(/\n/g,'<br>')}</div><button class="copy-btn" onclick='copyTxt(this,${JSON.stringify(t)})'>コピー</button></div>`).join('')}
+  <div class="card"><h2>${shimeTitle}</h2>
+    ${shime.map(t=>`<div class="result-item"><div class="txt">${esc(t).replace(/\n/g,'<br>')}</div><button class="copy-btn" onclick='copyTxt(this,${JSON.stringify(t)})'>コピー</button></div>`).join('')}
   </div>
   <div class="card" style="text-align:center">
     <button class="btn btn-sub" onclick='saveAsNeta(${JSON.stringify(titles[0])})'>📚 このネタをネタ帳に保存する</button>
@@ -470,7 +667,7 @@ function importData(inp){
 }
 
 /* 初期化 */
-loadSettings();renderNetas();renderCal();renderRecs();
+loadSettings();renderNetas();renderCal();renderRecs();applyType();renderMenu();
 </script>
 </body>
 </html>
