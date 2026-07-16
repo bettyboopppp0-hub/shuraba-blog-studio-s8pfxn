@@ -235,7 +235,7 @@ nav button.on{color:var(--main);font-weight:bold}
   <div class="card">
     <h2>⚙️ ブログの設定</h2>
     <label>ペンネーム</label>
-    <input type="text" id="s-name" placeholder="ひとこ">
+    <input type="text" id="s-name" placeholder="ゆか">
     <button class="btn btn-main" onclick="saveSettings()">保存する</button>
   </div>
   <div class="card">
@@ -278,9 +278,11 @@ nav button.on{color:var(--main);font-weight:bold}
 const KEY='shuraba-blog-studio';
 let D=JSON.parse(localStorage.getItem(KEY)||'null')||{
   netas:[],posts:{},recs:[],
-  settings:{name:'ひとこ'}
+  settings:{name:'ゆか'}
 };
 function save(){localStorage.setItem(KEY,JSON.stringify(D))}
+/* ペンネームを「ゆか」へ（旧初期値ひとこからの移行） */
+if(!D.settings.name||D.settings.name==='ひとこ'){D.settings.name='ゆか';save()}
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
 function esc(s){return (s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
@@ -394,7 +396,7 @@ function generate(){
   if(!deki){toast('「'+T.deki.label.split('（')[0]+'」を入れてね');return}
   const k=KANJOU[document.querySelector('#w-kanjou .chip.on').dataset.v];
   const epi=Math.max(1,+document.getElementById('w-epi').value||1);
-  const name=D.settings.name||'ひとこ';
+  const name=D.settings.name||'ゆか';
   const dekiShort=deki.length>14?deki.slice(0,14)+'…':deki;
 
   let titles=[],kousei=[],kakidashi=[],shime=[],shimeTitle='🔚 締めの文（タップでコピー）';
@@ -730,7 +732,7 @@ function genWeek(){
   if(lines.length<2){toast('出来事を2行以上入れてね（1行＝1日ぶん）');return}
   const items=lines.map((deki,i)=>{
     const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+i);
-    const ep=buildEpisode(aite,deki,epi0+i,D.settings.name||'ひとこ',i,i===lines.length-1,i>0?lines[i-1]:null);
+    const ep=buildEpisode(aite,deki,epi0+i,D.settings.name||'ゆか',i,i===lines.length-1,i>0?lines[i-1]:null);
     return {date:`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`,title:ep.title,body:ep.body,done:false};
   });
   D.weekly={aite,start,epi:epi0,items,created:Date.now()};
@@ -883,7 +885,7 @@ function loadSettings(){
   document.getElementById('s-name').value=D.settings.name||'';
 }
 function saveSettings(){
-  D.settings={name:document.getElementById('s-name').value.trim()||'ひとこ'};
+  D.settings={name:document.getElementById('s-name').value.trim()||'ゆか'};
   save();toast('保存しました⚙️');
 }
 function exportData(){
