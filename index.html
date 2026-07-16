@@ -144,6 +144,32 @@ nav button.on{color:var(--main);font-weight:bold}
   <div id="w-result"></div>
 </div>
 
+<!-- 📦 週まとめ -->
+<div class="tab" id="tab-week">
+  <div class="card">
+    <h2>📦 朝の投稿を1週間ぶん、まとめてつくる</h2>
+    <p class="section-note">7日分の朝記事（連載）を<b>本文まで丸ごと</b>一括生成。アメブロの<b>予約投稿</b>にセットすれば、平日の朝は完全に何もしなくてOK！</p>
+    <label>お相手の呼び名（「特徴＋名前」が最強）</label>
+    <input type="text" id="wk-aite" placeholder="例：割り勘に細かい矢澤さん">
+    <label>予約を始める日（1本目の投稿日）</label>
+    <input type="date" id="wk-start">
+    <label>1本目は何話目から？</label>
+    <input type="number" id="wk-epi" value="1" min="1" max="93">
+    <label>7日分の出来事（1行＝1日ぶん。〜した/された の形で）</label>
+    <textarea id="wk-deki" rows="8" placeholder="例：
+初デートで1円単位の割り勘を要求された
+会計のとき電卓アプリを出してきた
+「奢られたいの？」と言われた
+プレゼントの値段を聞かれた
+…（7行まで）"></textarea>
+    <div class="chips" style="margin-top:8px">
+      <button class="btn-mini" onclick="fillFromNetas()">📚 ネタ帳の💡ネタから自動でうめる</button>
+    </div>
+    <button class="btn btn-main" onclick="genWeek()">📦 7日分をまとめて生成する</button>
+  </div>
+  <div id="wk-result"></div>
+</div>
+
 <!-- 📚 ネタ帳 -->
 <div class="tab" id="tab-neta">
   <div id="today-pick"></div>
@@ -239,6 +265,7 @@ nav button.on{color:var(--main);font-weight:bold}
 
 <nav>
   <button class="on" data-tab="tab-write"><span class="ic">✍️</span>きじ作成</button>
+  <button data-tab="tab-week"><span class="ic">📦</span>週まとめ</button>
   <button data-tab="tab-neta"><span class="ic">📚</span>ネタ帳</button>
   <button data-tab="tab-cal"><span class="ic">📅</span>カレンダー</button>
   <button data-tab="tab-rec"><span class="ic">📈</span>収益</button>
@@ -263,6 +290,7 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.tab').forEach(x=>x.classList.remove('show'));
   b.classList.add('on');document.getElementById(b.dataset.tab).classList.add('show');
   if(b.dataset.tab==='tab-neta')renderNetas();
+  if(b.dataset.tab==='tab-week')renderWeek();
   if(b.dataset.tab==='tab-cal')renderCal();
   if(b.dataset.tab==='tab-rec')renderRecs();
 });
@@ -533,14 +561,218 @@ function generate(){
   R.scrollIntoView({behavior:'smooth'});
 }
 function copyTxt(btn,txt){
+  const orig=btn.textContent;
   navigator.clipboard.writeText(txt).then(()=>{
-    btn.textContent='OK!';btn.classList.add('done');
-    setTimeout(()=>{btn.textContent='コピー';btn.classList.remove('done')},1500);
+    btn.textContent='コピーOK!';btn.classList.add('done');
+    setTimeout(()=>{btn.textContent=orig;btn.classList.remove('done')},1500);
   });
 }
 function saveAsNeta(title){
   D.netas.unshift({id:Date.now(),title:title,memo:'',status:'draft',react:''});
   save();toast('ネタ帳に保存しました📚');
+}
+
+/* ============ 📦 週まとめ生成 ============ */
+D.weekly=D.weekly||null;
+function pad2(n){return String(n).padStart(2,'0')}
+function wkDefaultStart(){
+  const d=new Date();d.setDate(d.getDate()+1);
+  return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`;
+}
+function fillFromNetas(){
+  const ideas=D.netas.filter(n=>n.status==='idea').slice(0,7).map(n=>n.title);
+  if(!ideas.length){toast('ネタ帳に💡ネタがありません');return}
+  document.getElementById('wk-deki').value=ideas.join('\n');
+  toast(`💡ネタを${ideas.length}行うめました`);
+}
+function buildEpisode(aite,deki,epi,name,idx,isLast,prevDeki){
+  const m=maru(epi);
+  const dekiShort=deki.length>14?deki.slice(0,14)+'…':deki;
+  const kKeys=['shougeki','hiki','ikari','kanashimi','warai'];
+  const k=KANJOU[kKeys[idx%kKeys.length]];
+  const title=`${aite}${m} 〜${dekiShort}〜`;
+
+  /* あらすじ（毎回3行） */
+  let arasuji;
+  if(epi===1){
+    arasuji=`今日から、婚活で出会った${aite}のお話を書いていこうと思います。\n最初は「いい人かも」と思っていました。\nでも——このあと、想像もしない展開になります。`;
+  }else{
+    const prev=prevDeki?`前回、${prevDeki.length>16?prevDeki.slice(0,16)+'…':prevDeki}。`:'会うたびに小さな違和感が積もっていって…。';
+    arasuji=`【これまでのお話】\n婚活で出会った${aite}。${prev}\nそして今回、${dekiShort}——。\n\n（初めての方も、ここからで大丈夫です☺️）`;
+  }
+
+  const openings=[
+    `その日のことは、今でもはっきり覚えています。`,
+    `正直、この日のことは思い出したくないくらいです。`,
+    `いつも通りの一日になるはずでした。`
+  ];
+
+  const scenes=[
+`${aite}が、${deki}んです。
+
+「……え？」
+一瞬、意味がわかりませんでした。
+「あの、それって、どういうことですか？」
+聞き返したわたしに、${aite}は悪びれる様子もなく言いました。
+「え、普通でしょ？」
+
+普通。
+普通って、なんでしょうか。
+
+${k.t}。
+でもその場では、うまく言葉が出てきませんでした。
+「……そうなんですね」
+そう返すのが、精いっぱいで。`,
+`信じてもらえないかもしれませんが、${aite}が${deki}んです。
+
+「ちょっと待ってください」
+さすがに、わたしも言いました。
+すると${aite}は、きょとんとした顔で。
+「そんなに気にすること？」
+
+気にすること、だと思います。
+少なくとも、わたしは。
+
+${k.t}。
+頭の中が真っ白になって、
+「いえ、なんでもないです」
+気づいたら、そう言っていました。`,
+`${aite}が、${deki}んです。
+
+わたし、何も言えませんでした。
+心の中は（うそでしょ…）の連続。
+
+「どうかした？」
+${aite}は、まったく気づいていない様子で。
+「ううん、なんでもない」
+笑ってごまかしたけれど、${k.v}のが本音でした。
+
+こういうとき、はっきり言える人になりたい。
+そう思うのに、いつも言葉を飲み込んでしまうんです。`
+  ];
+
+  const fukabori=[
+`思い返せば、予兆はあったんです。
+初めて会った日、${aite}は言っていました。
+「僕、無駄なものにお金は使わない主義なんです」
+あのときは「しっかりした人なんだな」って、
+むしろ好印象だったのに。
+言葉って、あとから意味が変わるんですね。`,
+`婚活って、不思議です。
+プロフィールだけ見れば、${aite}はほぼ完璧でした。
+条件で選んだつもりはないけれど、
+「この人なら」と思わせる何かが、確かにあって。
+だからこそ、こういう瞬間の落差が、
+余計に胸にくるんだと思います。`,
+`友人には、よく言われます。
+「あんた、我慢しすぎ」って。
+わかってるんです。
+でも、その場で言い返して空気が凍るのが怖くて、
+結局いつも、笑ってしまう。
+婚活を始めてから、そんな自分ばかり見ています。`
+];
+
+  const musubi=[
+`……と、ここまで書いて思いました。
+これ、まだ序の口なんです。`,
+`このときのわたしは、まだ知りませんでした。
+本当の修羅場は、このあとだったなんて。`,
+`今なら笑って書けるけど、
+当時は本当に、真剣に悩んでいました。`
+];
+
+  const kaerimichi=[
+`帰り道、ひとりで考えました。
+わたしが気にしすぎなのかな。
+それとも——。`,
+`家に帰ってから、友人にLINEしました。
+返ってきたのは「それはナイ」の5文字。
+……ですよね。`,
+`その夜は、なかなか眠れませんでした。
+頭の中で、あの場面が何度もリピートされて。`
+  ];
+
+  const yokoku=[
+    `${aite}、まさかの行動`,
+    `わたし、言ってやりました`,
+    `${aite}の正体`,
+    `友人に相談した結果…笑`,
+    `さらに衝撃の事実が`,
+    `${aite}からの、予想外のLINE`
+  ];
+
+  const shime=isLast
+    ?`━━━━━━━━\n${aite}のお話、今週はここまでです。\n続きはまた来週、朝に更新します🌹\nフォローしておくと、続きを見逃しません。`
+    :`★ここから太字にしてね（★は消す）★\n次回${maru(epi+1)}　${yokoku[idx%yokoku.length]}`;
+
+  const body=`${arasuji}
+
+${openings[idx%openings.length]}
+
+${scenes[idx%scenes.length]}
+
+${fukabori[idx%fukabori.length]}
+
+${kaerimichi[idx%kaerimichi.length]}
+
+${musubi[idx%musubi.length]}
+
+${shime}`;
+  return {title,body};
+}
+function genWeek(){
+  const aite=document.getElementById('wk-aite').value.trim();
+  const start=document.getElementById('wk-start').value;
+  const epi0=Math.max(1,+document.getElementById('wk-epi').value||1);
+  const lines=document.getElementById('wk-deki').value.split('\n').map(s=>s.trim()).filter(Boolean).slice(0,7);
+  if(!aite){toast('お相手の呼び名を入れてね');return}
+  if(!start){toast('予約を始める日を選んでね');return}
+  if(lines.length<2){toast('出来事を2行以上入れてね（1行＝1日ぶん）');return}
+  const items=lines.map((deki,i)=>{
+    const d=new Date(start+'T00:00:00');d.setDate(d.getDate()+i);
+    const ep=buildEpisode(aite,deki,epi0+i,D.settings.name||'ひとこ',i,i===lines.length-1,i>0?lines[i-1]:null);
+    return {date:`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`,title:ep.title,body:ep.body,done:false};
+  });
+  D.weekly={aite,start,epi:epi0,items,created:Date.now()};
+  save();renderWeek();toast(`${items.length}日分できました📦`);
+}
+const DOW=['日','月','火','水','木','金','土'];
+function wkDateLabel(s){
+  const d=new Date(s+'T00:00:00');
+  return `${d.getMonth()+1}/${d.getDate()}（${DOW[d.getDay()]}）`;
+}
+function renderWeek(){
+  const R=document.getElementById('wk-result');
+  if(!D.weekly){R.innerHTML='';return}
+  const W=D.weekly;
+  const doneCount=W.items.filter(x=>x.done).length;
+  R.innerHTML=`
+  <div class="card">
+    <h2>📲 アメブロ予約投稿のやり方（1回15分・週1だけ）</h2>
+    <div class="type-rule" style="margin-top:0">
+    ① 下の記事の<b>「全文コピー」</b>をタップ<br>
+    ② アメブロアプリ「ブログを書く」に貼り付け（タイトルも貼る）<br>
+    ③「★〜★」の行を選んで<b>太字</b>にして、★印は消す<br>
+    ④ 本文の<b>後ろ</b>にAmeba Pickの商品リンクを2個<br>
+    ⑤ 公開設定 →「<b>予約投稿</b>」→ 表示の日付の<b>朝7:00</b>にセット<br>
+    ⑥ 7本ぶんくり返したら、来週の朝まで完全おやすみ🌅</div>
+  </div>
+  <div class="card">
+    <h2>📦 ${wkDateLabel(W.start)}〜の朝記事 ${W.items.length}本（予約セット済み ${doneCount}/${W.items.length}）</h2>
+  </div>
+  ${W.items.map((it,i)=>`
+  <div class="card" style="${it.done?'opacity:.55':''}">
+    <h2>📅 ${wkDateLabel(it.date)} 朝7:00
+      <span class="status-badge ${it.done?'st-done':'st-idea'}" style="margin-left:auto" onclick="wkToggle(${i})">${it.done?'✅予約セット済み':'⬜まだ'}</span></h2>
+    <div class="result-item"><div class="txt"><b>${esc(it.title)}</b></div>
+      <button class="copy-btn" onclick='copyTxt(this,${JSON.stringify(it.title)})'>タイトル</button></div>
+    <div class="block"><div class="bt">本文（${it.body.length}字）</div><div class="bd">${esc(it.body)}</div></div>
+    <button class="btn btn-main" style="margin-top:6px" onclick='copyTxt(this,${JSON.stringify(it.body)})'>📋 全文コピー</button>
+  </div>`).join('')}`;
+}
+function wkToggle(i){
+  D.weekly.items[i].done=!D.weekly.items[i].done;
+  save();renderWeek();
 }
 
 /* ============ ネタ帳 ============ */
@@ -667,7 +899,8 @@ function importData(inp){
 }
 
 /* 初期化 */
-loadSettings();renderNetas();renderCal();renderRecs();applyType();renderMenu();
+document.getElementById('wk-start').value=wkDefaultStart();
+loadSettings();renderNetas();renderCal();renderRecs();applyType();renderMenu();renderWeek();
 </script>
 </body>
 </html>
